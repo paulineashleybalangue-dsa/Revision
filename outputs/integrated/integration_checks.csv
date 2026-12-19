@@ -1,0 +1,8 @@
+Check,Value
+Practitioner annual rows,11
+Hospital annual rows,5
+Integrated rows,4
+Matched years,"2020, 2021, 2022, 2023"
+Practitioner-only years,"2013, 2014, 2015, 2016, 2017, 2018, 2019"
+Hospital-only years,2024
+Join cardinality,one_to_one

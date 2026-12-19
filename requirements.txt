@@ -1,0 +1,10 @@
+pandas==2.2.3
+numpy==2.3.5
+matplotlib==3.10.8
+pytest==9.0.2
+jupyter==1.1.1
+nbformat==5.10.4
+nbclient==0.10.4
+nbconvert==7.17.1
+reportlab==4.4.9
+python-pptx==1.0.2
