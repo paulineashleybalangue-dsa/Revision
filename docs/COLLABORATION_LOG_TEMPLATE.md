@@ -1,20 +1,71 @@
-# Collaboration, Review, and Individual Contribution Records
+## 1. Pauline Ashley Balangue
 
-The existing README lists initial role assignments. The following evidence must be completed from actual Git history, pull requests, reviews, paired work, and member confirmation.
+**Task:**
 
-| Date | Member | Task / file | Specific contribution | Reviewer | Review evidence (commit/PR/comment) | Status |
-|---|---|---|---|---|---|---|
-| [complete] | | | | | | |
+**Function/Method:**
 
-## Individual contribution statement (copy once per member)
+**Representative commit:**
 
-- Member:
-- Files/functions personally implemented:
-- Design decisions personally made:
-- Tests or checks used to verify the work:
-- Code reviewed (member/file):
-- Feedback received and response:
-- Evidence (commit/PR/paired session):
-- Presentation/defense topic:
+**Reviewed by:**
 
-Do not use commit counts alone as evidence of substantive contribution. Each member must confirm the statement is accurate.
+**Pull Request:**
+
+## 2. Mary Belle Cubol
+
+**Task:**
+
+**Function/Method:**
+
+**Representative commit:**
+
+**Reviewed by:**
+
+**Pull Request:**
+
+## 3. Rolando Banjo Alano
+
+**Task:**
+
+**Function/Method:**
+
+**Representative commit:**
+
+**Reviewed by:**
+
+**Pull Request:**
+
+## 4. Mikaela Stefanie Tilo
+
+**Task:**
+
+**Function/Method:**
+
+**Representative commit:**
+
+**Reviewed by:**
+
+**Pull Request:**
+
+## 5. Meghan Isabelle Espiritu
+
+**Task:**
+
+**Function/Method:**
+
+**Representative commit:**
+
+**Reviewed by:**
+
+**Pull Request:**
+
+## 6. Coleen Dian Fernandez
+
+**Task:**
+
+**Function/Method:**
+
+**Representative commit:**
+
+**Reviewed by:**
+
+**Pull Request:**
