@@ -1,15 +1,17 @@
-# DSA4153 Group 6 — Philippine Healthcare Resources Analysis
+# DSA4153 Group 6 — UNEQUAL CARE
 
-**Project:** Philippine Healthcare Infrastructure and Medical Personnel Analysis  
+**Project:** Unequal Care: A Comprehensive Regional Analysis of the Distribution and Trends of Government Medical Personnel and Public and Private Hospital Infrastructure Across the Philippines  
 **Study Group:** DSA4153 Group 6  
 **Python:** 3.13.5 (tested in the packaging environment)  
 **Purpose:** Reproducible Python workflow using PSA Tables 9.14 and 9.18.
 
 ## Project questions
 
-1. How did government medical practitioner counts by professional category change across regions from 2013–2023?
-2. How were regulated hospitals distributed between government and private sectors and across regions from 2020–2024?
-3. What do the two datasets show when their annual aggregates are aligned over their shared 2020–2023 period?
+1. How have government medical practitioner counts changed over time (2013–2023)?
+2. How are government medical practitioners distributed across the 17 Philippine regions?
+3. How have regulated hospital counts changed across regions and ownership types (government/private, 2020–2024)?
+
+These are the three questions presented in the group's December 5, 2026 presentation. The integration step is a workflow requirement and supporting comparison, not a replacement fourth research question.
 
 ## Data
 
@@ -25,11 +27,11 @@ The exact official source landing/download URLs and original dates accessed were
 2. Inspects raw structure and empty cells.
 3. Parses and normalizes both datasets.
 4. Validates expected columns/regions/years, nonnegative values, practitioner regional sums against reported national totals, hospital ownership totals, and differences against cleaned references.
-5. Aggregates each source to annual totals and integrates the overlapping years (2020–2023) using `Year` as the shared key. The merge validates one-to-one annual cardinality and reports matched/unmatched years and row counts.
+5. Aggregates practitioner categories to one practitioner-category-count sum per `Region-Year`, pivots hospital ownership to government/private columns per `Region-Year`, normalizes equivalent regional labels, and integrates the two sources on `Region + Year` for 2020–2023. The merge validates one-to-one cardinality and reports matched/unmatched keys and row counts. This preserves each measure in its own column.
 6. Generates descriptive tables, NumPy vectorized year-over-year changes, and an efficiency benchmark comparing vectorized aggregation with a Python-loop baseline. Both benchmark methods must produce identical results before timing is reported.
 7. Produces eight Matplotlib figures and writes workflow logs.
 
-**Interpretation caution:** Practitioner values are category counts. The integrated practitioner column is a sum across the four categories, not a verified count of unique people. The year-key merge aligns reporting periods only; practitioners and hospitals remain distinct measures and units. This descriptive analysis does not establish causation, healthcare quality, adequacy, or patient outcomes.
+**Interpretation caution:** Practitioner values are category counts. The integrated practitioner column is a sum across the four categories within a region-year, not a verified count of unique people. The Region-Year join aligns geographic and reporting keys only; practitioners and hospitals remain distinct measures and units. This descriptive analysis does not establish causation, healthcare quality, adequacy, or patient outcomes.
 
 ## Setup and execution
 
@@ -65,8 +67,9 @@ jupyter nbconvert --to html notebooks/healthcare_analysis.executed.ipynb --outpu
 
 ## Main outputs
 
-- `outputs/integrated/integrated_annual_healthcare_resources.csv` — year-joined annual table for 2020–2023.
-- `outputs/integrated/integration_checks.csv` — join key, matched/unmatched year and row-count evidence.
+- `outputs/integrated/integrated_regional_year_healthcare_resources.csv` — region-and-year joined table for the shared 2020–2023 period (68 matched keys).
+- `outputs/integrated/integrated_annual_healthcare_resources.csv` — separate annual side-by-side summary for the overlapping years.
+- `outputs/integrated/integration_checks.csv` — Region-Year join key, matched/unmatched key and row-count evidence.
 - `outputs/reports/` — validation, analysis, and NumPy result tables.
 - `outputs/benchmarks/efficiency_benchmark.csv` — input size, repetitions, mean time and sample standard deviation.
 - `outputs/visualizations/` — eight PNG figures.

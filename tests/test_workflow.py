@@ -33,24 +33,49 @@ def test_numpy_rejects_missing_columns():
         calculate_year_over_year_change(pd.DataFrame({"Year": [2020]}), "Type", "Count")
 
 
-def test_integration_joins_overlapping_years_and_reports_unmatched(tmp_path):
-    """Annual integration should be one-to-one and disclose unmatched coverage."""
-    p = pd.DataFrame({"Year": [2019, 2020, 2021], "Count": [100, 110, 120]})
-    h = pd.DataFrame({"Year": [2020, 2020, 2021, 2021, 2022, 2022],
-                      "Type": ["Government", "Private"]*3, "Count": [10, 5, 11, 6, 12, 7]})
+def test_integration_joins_region_year_and_reports_unmatched(tmp_path):
+    """Regional integration aligns distinct measures on normalized Region-Year keys."""
+    p = pd.DataFrame({
+        "Year": [2020, 2020, 2021],
+        "Region": ["NCR", "NCR", "NCR"],
+        "Count": [100, 20, 130],
+    })
+    h = pd.DataFrame({
+        "Year": [2020, 2021, 2022],
+        "Region": ["NCR - National Capital Region", "Cordillera Administrative Region", "NCR - National Capital Region"],
+        "Type": ["Government", "Government", "Private"],
+        "Count": [48, 50, 60],
+    })
     _, _, merged = integrate(p, h, tmp_path)
-    assert merged.Year.tolist() == [2020, 2021]
+    assert len(merged) == 4
+    matched = merged.loc[merged["_merge"] == "both"]
+    assert len(matched) == 1
+    assert matched.iloc[0]["Government practitioner category counts (sum)"] == 120
+    assert matched.iloc[0]["Government hospitals"] == 48
     checks = pd.read_csv(tmp_path / "integration_checks.csv")
-    assert "2019" in str(checks.loc[checks.Check == "Practitioner-only years", "Value"].iloc[0])
-    assert "2022" in str(checks.loc[checks.Check == "Hospital-only years", "Value"].iloc[0])
+    assert checks.loc[checks.Check == "Integration grain", "Value"].iloc[0] == "Region-Year"
+    assert int(checks.loc[checks.Check == "Matched Region-Year keys", "Value"].iloc[0]) == 1
 
 
-def test_integration_rejects_duplicate_year_aggregation_key(tmp_path):
-    """Input aggregation should still yield unique annual rows."""
-    p = pd.DataFrame({"Year": [2020, 2020], "Count": [5, 6]})
-    h = pd.DataFrame({"Year": [2020, 2020], "Type": ["Government", "Private"], "Count": [2, 3]})
+def test_integration_aggregates_professional_categories_before_join(tmp_path):
+    """Multiple practitioner categories in a region-year become one join row."""
+    p = pd.DataFrame({
+        "Year": [2020, 2020, 2020],
+        "Region": ["NCR", "NCR", "NCR"],
+        "Count": [5, 6, 9],
+    })
+    h = pd.DataFrame({
+        "Year": [2020, 2020],
+        "Region": ["NCR - National Capital Region"] * 2,
+        "Type": ["Government", "Private"],
+        "Count": [2, 3],
+    })
     _, _, merged = integrate(p, h, tmp_path)
-    assert len(merged) == 1 and merged.iloc[0]["Practitioner category counts (sum)"] == 11
+    matched = merged.loc[merged["_merge"] == "both"]
+    assert len(matched) == 1
+    assert matched.iloc[0]["Government practitioner category counts (sum)"] == 20
+    assert matched.iloc[0]["Government hospitals"] == 2
+    assert matched.iloc[0]["Private hospitals"] == 3
 
 
 def test_efficiency_benchmark_verifies_equal_results(tmp_path):

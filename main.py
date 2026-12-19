@@ -96,7 +96,7 @@ def main():
     print("\n[5/7] Integrating datasets...")
     integrate(practitioners, hospitals, INTEGRATED_DIR)
     print("Integration completed.")
-    logger.info("Year-key integration completed")
+    logger.info("Region-Year integration completed for the 2020–2023 overlap")
 
     # 6. Analyze datasets
     print("\n[6/7] Analyzing datasets...")

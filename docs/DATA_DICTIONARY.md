@@ -20,16 +20,20 @@ The raw CSVs included in the submitted archive are the preserved processing inpu
 | `Count` | nullable integer | Reported count for the row's category/type and region | Nonnegative; missing values cause validation review |
 | `National Total` | nullable integer | National practitioner total copied from T9.14 | Regional sum compared with reported total |
 
-## Integrated annual file
+## Integrated regional-year file
 
-`outputs/integrated/integrated_annual_healthcare_resources.csv` has one row per overlapping year (2020–2023):
+`outputs/integrated/integrated_regional_year_healthcare_resources.csv` is the primary integrated output. It contains one row per `Region-Year` key in the common 2020–2023 period.
 
-- `Year`: shared integration key.
-- `Practitioner category counts (sum)`: sum of all regional practitioner categories and regions for the year (see interpretation note below).
-- `Government Hospitals`: government hospital count summed across regions.
-- `Private Hospitals`: private hospital count summed across regions.
+- `Year`: shared reporting-year key.
+- `Region`: common region label after explicit normalization of equivalent labels between the two PSA tables.
+- `Government practitioner category counts (sum)`: sum of Doctors, Dentists, Nurses, and Midwives counts for that region-year. This is a category-count sum, not a verified unique-person headcount.
+- `Government hospitals`: regulated government hospital count for the region-year.
+- `Private hospitals`: regulated private hospital count for the region-year.
+- `_merge`: pandas merge indicator (`both`, `left_only`, or `right_only`) retained to make unmatched keys visible.
 
-**Interpretation caution:** practitioner source rows are category-specific. The integrated practitioner annual field is a sum across categories; it is a combined category count, not a count of unique individual people. A person may appear in more than one professional category only if the source definitions permit overlap. Do not describe this as a unique workforce headcount without confirming the PSA definitions. The join aligns annual time points only; it does not make the units equivalent or establish causal relationships.
+The join uses `Region + Year` after each source has been aggregated to one row per key. `validate="one_to_one"` checks cardinality. `outputs/integrated/integration_checks.csv` records the integration grain, source row counts, matched/unmatched keys, merged row count, and cardinality. In the supplied snapshots, 68 practitioner Region-Year rows and 68 hospital Region-Year rows produce 68 matched keys and no unmatched keys.
+
+A separate `integrated_annual_healthcare_resources.csv` is also generated as a descriptive side-by-side annual summary. Neither integrated file treats people and facilities as equivalent measures or supports causal/adequacy claims.
 
 ## Provenance and access register — team completion required
 
