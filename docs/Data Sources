@@ -1,0 +1,129 @@
+# Data Sources, Acquisition, and Usage Conditions
+
+## 1. Purpose
+
+This document records the official sources of the datasets used in the DSA4153 Group 6 project, **Unequal Care: A Comprehensive Regional Analysis of the Distribution and Trends of Government Medical Personnel and Public and Private Hospital Infrastructure Across the Philippines**.
+
+The project uses two datasets from the Philippine Statistics Authority (PSA), specifically Tables 9.14 and 9.18. These datasets provide information about government medical practitioners and regulated hospitals across Philippine regions.
+
+This documentation supports data traceability, source verification, reproducibility, and responsible data use.
+
+## 2. Official Data Sources
+
+The following table identifies the datasets used in the project.
+
+| Dataset | Description | Raw File |
+|---|---|---|
+| PSA Table 9.14 | Growth of government medical practitioners by region, 2013–2023 | `data/raw/T9_14_raw.csv` |
+| PSA Table 9.18 | Regulated hospitals by type and region, 2020–2024 | `data/raw/T9_18_raw.csv` |
+
+### 2.1 PSA Table 9.14
+
+- **Source organization:** Philippine Statistics Authority (PSA)
+- **Table number:** 9.14
+- **Dataset title:** [Insert exact official table title]
+- **Coverage:** 2013–2023
+- **Geographic coverage:** 17 Philippine regions
+- **Official source URL:** [INSERT VERIFIED PSA URL]
+- **Original date accessed:** [INSERT ORIGINAL ACCESS DATE]
+- **Download format:** CSV
+- **Local filename:** `T9_14_raw.csv`
+- **Original source filename:** [Insert original downloaded filename, if different]
+
+**Source verification notes:**
+
+[Describe where the dataset was obtained, such as the official PSA publication, statistical database, or downloadable table. Include the specific page or download location.]
+
+### 2.2 PSA Table 9.18
+
+- **Source organization:** Philippine Statistics Authority (PSA)
+- **Table number:** 9.18
+- **Dataset title:** [Insert exact official table title]
+- **Coverage:** 2020–2024
+- **Geographic coverage:** 17 Philippine regions
+- **Hospital ownership categories:** Government and private
+- **Official source URL:** [INSERT VERIFIED PSA URL]
+- **Original date accessed:** [INSERT ORIGINAL ACCESS DATE]
+- **Download format:** CSV
+- **Local filename:** `T9_18_raw.csv`
+- **Original source filename:** [Insert original downloaded filename, if different]
+
+**Source verification notes:**
+
+[Describe where the dataset was obtained, such as the official PSA publication, statistical database, or downloadable table. Include the specific page or download location.]
+
+## 3. Data Acquisition Records
+
+The original datasets were obtained and stored in the project's `data/raw/` directory.
+
+The acquisition workflow copies the supplied raw CSV files into `outputs/acquired_raw/` to preserve a separate snapshot of the files used during workflow execution.
+
+| Dataset | Original Filename | Project Filename | Original Access Date | Acquisition Method |
+|---|---|---|---|---|
+| PSA Table 9.14 | [Insert filename] | `T9_14_raw.csv` | [Insert date] | [Insert method] |
+| PSA Table 9.18 | [Insert filename] | `T9_18_raw.csv` | [Insert date] | [Insert method] |
+
+**Important:** The original access date refers to the date the group initially obtained the source dataset, not the date the revised workflow was executed.
+
+## 4. Data Usage and Redistribution Conditions
+
+The datasets are used for academic and educational purposes as part of the DSA4153 Group 6 project.
+
+Before distributing the original or modified datasets, the group must review the applicable PSA terms, copyright notices, licensing information, and dataset-specific reuse conditions.
+
+Complete the following table after checking the applicable official conditions.
+
+| Requirement | Verified Information |
+|---|---|
+| Academic reuse permitted | [Yes / No / Subject to conditions] |
+| Redistribution of original CSV files permitted | [Yes / No / Subject to conditions] |
+| Redistribution of cleaned or transformed data permitted | [Yes / No / Subject to conditions] |
+| Required attribution | [Insert required attribution] |
+| Applicable license or terms | [Insert license or official terms URL] |
+| Additional restrictions | [Insert restrictions or write "None identified" after verification] |
+| Verification date | [Insert date] |
+
+### 4.1 Attribution
+
+The group should acknowledge the Philippine Statistics Authority as the original data source in project documentation and presentations.
+
+Suggested attribution (subject to verification of PSA requirements):
+
+> Source: Philippine Statistics Authority (PSA), Tables 9.14 and 9.18. Data reproduced and processed for academic analysis by DSA4153 Group 6.
+
+### 4.2 Redistribution Statement
+
+[Document whether the original datasets can be redistributed under the applicable PSA conditions.]
+
+If redistribution is restricted or unclear, the group should avoid claiming unrestricted permission and should provide the official source links so users can obtain the datasets directly.
+
+## 5. Data Coverage and Limitations
+
+The two datasets cover different reporting periods:
+
+| Dataset | Coverage | Main Measurement |
+|---|---|---|
+| PSA Table 9.14 | 2013–2023 | Government medical practitioner category counts |
+| PSA Table 9.18 | 2020–2024 | Regulated hospital counts by ownership type |
+
+The integration analysis uses the overlapping period of 2020–2023.
+
+The practitioner figures represent category counts. Summing the four practitioner categories produces a combined category-count total, which should not automatically be interpreted as a verified count of unique individuals.
+
+The integration of the two datasets aligns regional and yearly records. It does not imply that practitioner counts and hospital counts measure the same unit or establish a causal relationship.
+
+## 6. File Locations
+
+| Directory | Description |
+|---|---|
+| `data/raw/` | Supplied original raw CSV datasets |
+| `data/cleaned/` | Cleaned reference tables and normalized parser outputs |
+| `outputs/acquired_raw/` | Raw dataset copies generated during acquisition |
+| `outputs/reports/` | Validation and analysis reports |
+| `docs/` | Data documentation and supporting project records |
+
+## 7. Responsible Data Use
+
+The project uses publicly sourced statistical information for descriptive analysis of healthcare resource distribution across Philippine regions.
+
+The group is responsible for accurately representing the source data, preserving the distinction between the original and transformed datasets, acknowledging the PSA, and complying with applicable data usage and redistribution conditions.

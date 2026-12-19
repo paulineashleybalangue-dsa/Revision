@@ -9,6 +9,8 @@ from src.integration import integrate
 from src.acquisition import acquire
 from src.efficiency import benchmark_aggregation
 from src.viz import create_visualizations
+from src.cleaning import _num, parse_practitioners, parse_hospitals
+from src.validation import validate
 
 
 def test_missing_acquisition_file_raises(tmp_path):
@@ -109,3 +111,114 @@ def test_visualization_outputs(tmp_path):
     files = create_visualizations(practitioners, hospitals, pstats, hstats, regional, summary, tmp_path)
     assert len(files) == 8
     assert all(Path(file).exists() and Path(file).stat().st_size > 0 for file in files)
+
+
+# Invalid-data tests: malformed source values and structurally invalid records.
+
+@pytest.mark.parametrize("value", ["abc", "12x", "1.2.3", "Infinity"])
+def test_numeric_parser_rejects_non_numeric_values(value):
+    """Non-numeric source cells must not be silently converted into counts."""
+    with pytest.raises((ValueError, OverflowError)):
+        _num(value)
+
+
+@pytest.mark.parametrize("value", ["", "   ", "NA", "nan", "-", "—"])
+def test_numeric_parser_treats_documented_blank_markers_as_missing(value):
+    """Documented blank markers are represented as missing values."""
+    assert _num(value) is None
+
+
+def test_practitioner_parser_rejects_incomplete_regional_rows(tmp_path):
+    """A practitioner row with fewer than 17 regional values must fail."""
+    malformed = tmp_path / "practitioners.csv"
+    # Year row followed by a recognized category and too few regional cells.
+    pd.DataFrame([
+        ["2020"],
+        ["Doctors", "100", "", "1", "2", "3"],
+    ]).to_csv(malformed, index=False, header=False)
+    with pytest.raises(ValueError, match="Expected 17 regional values"):
+        parse_practitioners(malformed)
+
+
+def test_hospital_parser_rejects_non_numeric_count(tmp_path):
+    """Invalid numeric values in recognized hospital rows must fail parsing."""
+    malformed = tmp_path / "hospitals.csv"
+    row = ["NCR - National Capital Region"] + ["10", "5", "5"] * 5
+    row[1] = "not-a-number"
+    pd.DataFrame([row]).to_csv(malformed, index=False, header=False)
+    with pytest.raises(ValueError):
+        parse_hospitals(malformed)
+
+
+def test_validation_flags_negative_counts(tmp_path):
+    """Negative counts must produce REVIEW rather than a passing report."""
+    cleaned = Path(__file__).resolve().parents[1] / "data" / "cleaned"
+    regions_p = [
+        "NCR", "CAR", "Region I", "Region II", "Region III", "Region IV-A",
+        "MIMAROPA", "Region V", "Region VI", "Region VII", "Region VIII",
+        "Region IX", "Region X", "Region XI", "Region XII", "Caraga", "BARMM"
+    ]
+    regions_h = [
+        "BARMM", "Cordillera Administrative Region", "MIMAROPA Region",
+        "NCR - National Capital Region", "Region I - Ilocos Region",
+        "Region II - Cagayan Valley", "Region III - Central Luzon",
+        "Region IV-A CALABARZON", "Region IX - Zamboanga Peninsula",
+        "Region V - Bicol Region", "Region VI - Western Visayas",
+        "Region VII - Central Visayas", "Region VIII - Eastern Visayas",
+        "Region X - Northern Mindanao", "Region XI - Davao Region",
+        "Region XII - SOCCSKSARGEN", "Region XIII - Caraga"
+    ]
+    practitioners = pd.DataFrame([
+        {"Year": year, "Medical Practitioners": category, "Region": region,
+         "Count": (-1 if year == 2013 and category == "Doctors" and region == "NCR" else 1),
+         "National Total": 17}
+        for year in range(2013, 2024)
+        for category in ["Doctors", "Dentists", "Nurses", "Midwives"]
+        for region in regions_p
+    ])
+    hospitals = pd.DataFrame([
+        {"Year": year, "Type": kind, "Region": region, "Count": count}
+        for year in range(2020, 2025)
+        for region in regions_h
+        for kind, count in [("Total", 2), ("Government", 1), ("Private", 1)]
+    ])
+    result = validate(practitioners, hospitals, cleaned, tmp_path)
+    assert result["status"] == "REVIEW"
+    assert any("negative counts" in issue for issue in result["issues"])
+    assert "Validation status: REVIEW" in (tmp_path / "validation_report.txt").read_text()
+
+
+def test_validation_flags_incomplete_year_coverage(tmp_path):
+    """Missing years in either dataset must be reported as a validation issue."""
+    cleaned = Path(__file__).resolve().parents[1] / "data" / "cleaned"
+    regions_p = [
+        "NCR", "CAR", "Region I", "Region II", "Region III", "Region IV-A",
+        "MIMAROPA", "Region V", "Region VI", "Region VII", "Region VIII",
+        "Region IX", "Region X", "Region XI", "Region XII", "Caraga", "BARMM"
+    ]
+    regions_h = [
+        "BARMM", "Cordillera Administrative Region", "MIMAROPA Region",
+        "NCR - National Capital Region", "Region I - Ilocos Region",
+        "Region II - Cagayan Valley", "Region III - Central Luzon",
+        "Region IV-A CALABARZON", "Region IX - Zamboanga Peninsula",
+        "Region V - Bicol Region", "Region VI - Western Visayas",
+        "Region VII - Central Visayas", "Region VIII - Eastern Visayas",
+        "Region X - Northern Mindanao", "Region XI - Davao Region",
+        "Region XII - SOCCSKSARGEN", "Region XIII - Caraga"
+    ]
+    practitioners = pd.DataFrame([
+        {"Year": year, "Medical Practitioners": category, "Region": region,
+         "Count": 1, "National Total": 17}
+        for year in range(2014, 2024)  # 2013 intentionally omitted
+        for category in ["Doctors", "Dentists", "Nurses", "Midwives"]
+        for region in regions_p
+    ])
+    hospitals = pd.DataFrame([
+        {"Year": year, "Type": kind, "Region": region, "Count": count}
+        for year in range(2020, 2025)
+        for region in regions_h
+        for kind, count in [("Total", 2), ("Government", 1), ("Private", 1)]
+    ])
+    result = validate(practitioners, hospitals, cleaned, tmp_path)
+    assert result["status"] == "REVIEW"
+    assert any("Practitioner year coverage" in issue for issue in result["issues"])

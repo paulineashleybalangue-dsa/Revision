@@ -7,11 +7,15 @@
 
 ## Project questions
 
-1. How have government medical practitioner counts changed over time (2013–2023)?
-2. How are government medical practitioners distributed across the 17 Philippine regions?
-3. How have regulated hospital counts changed across regions and ownership types (government/private, 2020–2024)?
+1. How have practitioner counts changed over time?
+2. How are practitioners distributed across regions?
+3. How have hospital counts changed across regions and ownership types?
 
 These are the three questions presented in the group's December 5, 2026 presentation. The integration step is a workflow requirement and supporting comparison, not a replacement fourth research question.
+
+## Repository Information
+- Repository URL: [Insert GitHub repository URL here]
+- Final Git Commit Hash: [Insert final Git commit hash here]
 
 ## Data
 
