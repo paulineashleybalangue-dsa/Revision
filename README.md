@@ -94,7 +94,7 @@ docs/                revision plan, data dictionary, defect and collaboration re
 
 ## Reproducibility status and student completion items
 
-The revised workflow was run successfully and the automated suite passed **8 tests** in the packaging environment. The test snapshot is `outputs/reports/test_results.md`.
+The revised workflow was run successfully and the automated suite passed **22 tests** in the packaging environment. The test snapshot is `outputs/reports/test_results.md`.
 
 Before submission, the group must still:
 
